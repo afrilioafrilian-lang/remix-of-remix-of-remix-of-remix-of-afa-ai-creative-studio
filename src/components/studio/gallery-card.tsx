@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { TOOL_ROUTE, requestLabel, expiry, type GalleryItem, type MediaKind, type UserAsset } from "@/lib/studio";
+import { ConfirmDelete } from "./confirm-delete";
 import { useI18n } from "@/lib/i18n";
 import { useStudio } from "./store";
 
@@ -61,7 +62,7 @@ export function GalleryCard({ item }: { item: GalleryItem }) {
           <Button variant="secondary" size="sm" onClick={() => toggleFavorite(item.id)}><Heart /> {item.favorite ? t("unfavorite") : t("favorite")}</Button>
           <Button variant="secondary" size="sm" asChild><a href={item.url} download><Download /> {t("download")}</a></Button>
           <Button variant="secondary" size="sm" onClick={remake}><RotateCcw /> {t("remake")}</Button>
-          <Button variant="destructive" size="sm" onClick={() => confirm(t("confirm_del_result")) && removeGallery(item.id)}><Trash2 /> {t("delete")}</Button>
+          <ConfirmDelete title={t("confirm_del_result")} onConfirm={() => removeGallery(item.id)}><Button variant="destructive" size="sm"><Trash2 /> {t("delete")}</Button></ConfirmDelete>
         </div>
       </DialogContent>
     </Dialog>

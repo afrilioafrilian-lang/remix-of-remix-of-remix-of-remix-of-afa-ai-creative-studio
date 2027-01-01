@@ -7,6 +7,7 @@ import { useStudio } from "@/components/studio/store";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { expiry, kindFromMime, type MediaKind } from "@/lib/studio";
+import { ConfirmDelete } from "@/components/studio/confirm-delete";
 import { UploadProgress } from "@/components/studio/upload-progress";
 
 export const Route = createFileRoute("/aset")({
@@ -48,7 +49,7 @@ function Assets() {
               </div>
               <div className="flex items-center gap-2 p-3">
                 <div className="min-w-0 flex-1"><p className="truncate text-sm">{a.name}</p><p className="text-xs text-muted-foreground">{t(exp.key, { n: exp.n })}</p></div>
-                <Button variant="ghost" size="icon" aria-label={t("del_asset")} onClick={() => confirm(t("confirm_del_asset")) && removeAsset(a.id)}><Trash2 /></Button>
+                <ConfirmDelete title={t("confirm_del_asset")} name={a.name} onConfirm={() => removeAsset(a.id)}><Button variant="ghost" size="icon" aria-label={t("del_asset")}><Trash2 /></Button></ConfirmDelete>
               </div>
             </div>
           ); })}

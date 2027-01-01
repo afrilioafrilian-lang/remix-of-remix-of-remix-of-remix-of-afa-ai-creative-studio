@@ -131,6 +131,7 @@ export const DICT = {
   no_assets: ["Belum ada aset", "No assets yet", "Belum ada aset", "لا توجد ملفات بعد", "暂无素材"],
   no_assets_text: ["Unggah gambar, video, atau audio. File disimpan 3 hari.", "Upload images, video or audio. Files are kept for 3 days.", "Muat naik imej, video atau audio. Fail disimpan selama 3 hari.", "ارفع صورًا أو فيديو أو ملفات صوتية. تُحفظ الملفات لمدة 3 أيام.", "上传图片、视频或音频。文件保存 3 天。"],
   del_asset: ["Hapus aset", "Delete asset", "Padam aset", "حذف الملف", "删除素材"],
+  confirm_del_text: ["Tindakan ini tidak bisa dibatalkan.", "This can't be undone.", "Tindakan ini tidak boleh dibatalkan.", "لا يمكن التراجع عن هذا الإجراء.", "此操作无法撤销。"],
   confirm_del_asset: ["Hapus aset ini?", "Delete this asset?", "Padam aset ini?", "هل تريد حذف هذا الملف؟", "确定删除这个素材吗？"],
   exp_done: ["File sudah kedaluwarsa", "File has expired", "Fail telah tamat tempoh", "انتهت صلاحية الملف", "文件已过期"],
   exp_days: ["Kedaluwarsa dalam {n} hari", "Expires in {n} day(s)", "Tamat tempoh dalam {n} hari", "تنتهي الصلاحية خلال {n} يوم", "{n} 天后过期"],
