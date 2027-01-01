@@ -44,3 +44,4 @@
 - [x] Filter di panel admin: cari nama model dan pilih Semua/Aktif/Maintenance
 - [x] Panduan deploy pembaruan (Live generate, Genjutsu per server, alat potong) untuk Cloudflare Pages + VPS di DEPLOY-CLOUDFLARE.md bagian 9
 - [ ] Endpoint Live generate di VPS pemilik (VITE_LIVE_GENERATE_ENDPOINT); sampai itu ada, admin hanya melihat generate dari browsernya sendiri
+- [x] Live generate: ringkasan Live sekarang, total hari ini/minggu ini/bulan ini dengan jumlah berhasil dan gagal, bisa ditekan sebagai filter

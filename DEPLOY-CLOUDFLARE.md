@@ -271,6 +271,21 @@ Yang harus dibuat di VPS: satu endpoint `GET` yang dipasang sebagai `VITE_LIVE_G
 }
 ```
 
+- Ringkasan di atas daftar (Live sekarang, Total hari ini, Total minggu ini, Total bulan ini, masing-masing dengan jumlah berhasil dan gagal) dihitung dari `items`. Kalau server hanya mengirim generate terbaru, tambahkan `totals` di samping `items` agar angkanya tetap benar; tampilan memakai `totals` bila ada:
+
+```json
+{
+  "totals": {
+    "today": { "total": 40, "done": 30, "failed": 8, "running": 2 },
+    "week": { "total": 300, "done": 250, "failed": 45, "running": 2 },
+    "month": { "total": 1200, "done": 1000, "failed": 190, "running": 2 }
+  },
+  "items": []
+}
+```
+
+- Hitung `totals` dari waktu mulai generate dengan zona waktu WIB: hari ini sejak 00.00, minggu ini sejak Senin 00.00, bulan ini sejak tanggal 1. `running` boleh tidak dikirim. Angka "Live sekarang" selalu dihitung dari `items`, jadi semua generate yang masih berjalan harus ada di `items`.
+- Menekan kartu total menyaring daftar ke periode itu; daftar hanya bisa menampilkan entri yang ada di `items`.
 - `tool`: `video`, `genjutsu`, atau `motion`. `modelId` harus sama dengan ID di `src/lib/studio.ts` (Genjutsu memakai `genjutsu` dan nomor server di `settings.server`), supaya nama model dan tulisan "Dibuat menggunakan ..." tampil benar.
 - `status`: `running`, `done`, atau `failed`. `startedAt`/`finishedAt` dalam milidetik; `finishedAt` kosong selama masih berjalan. Lama proses dihitung dari keduanya.
 - `error`: alasan gagal yang boleh dibaca admin (teks biasa). Jangan masukkan kunci API atau data rahasia penyedia.

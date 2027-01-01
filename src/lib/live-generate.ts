@@ -63,11 +63,45 @@ export function liveTime(item: Pick<LiveGenerate, "startedAt" | "finishedAt">, n
   return { m: Math.floor(seconds / 60), s: seconds % 60 };
 }
 
+export const LIVE_PERIODS = ["today", "week", "month"] as const;
+export type LivePeriod = (typeof LIVE_PERIODS)[number];
+export type LiveCount = { total: number; done: number; failed: number; running: number };
+export type LiveTotals = Record<LivePeriod, LiveCount>;
+
+// When today, this week (from Monday) or this month began, on the clock of whoever is looking.
+export function periodStart(period: LivePeriod, now: number): number {
+  const day = new Date(now);
+  day.setHours(0, 0, 0, 0);
+  if (period === "week") day.setDate(day.getDate() - ((day.getDay() + 6) % 7));
+  if (period === "month") day.setDate(1);
+  return day.getTime();
+}
+
+export function liveCount(items: Pick<LiveGenerate, "startedAt" | "status">[], since = -Infinity): LiveCount {
+  const within = items.filter((item) => item.startedAt >= since);
+  const of = (status: LiveStatus) => within.filter((item) => item.status === status).length;
+  return { total: within.length, done: of("done"), failed: of("failed"), running: of("running") };
+}
+
+export function liveTotals(items: Pick<LiveGenerate, "startedAt" | "status">[], now: number): LiveTotals {
+  return { today: liveCount(items, periodStart("today", now)), week: liveCount(items, periodStart("week", now)), month: liveCount(items, periodStart("month", now)) };
+}
+
+const count = z.object({ total: z.number(), done: z.number(), failed: z.number(), running: z.number().default(0) });
+const totals = z.object({ today: count, week: count, month: count });
+
+// Totals the server counted itself, for when it sends only the newest generations; null when it sent none.
+export function serverTotals(data: unknown): LiveTotals | null {
+  const parsed = z.object({ totals }).safeParse(data);
+  return parsed.success ? parsed.data.totals : null;
+}
+
 // Public address only; the server answers it for the signed-in admin and nobody else.
 export const liveEndpoint = (): string | undefined => import.meta.env["VITE_LIVE_GENERATE_ENDPOINT"] as string | undefined;
 
-export async function fetchLiveGenerates(endpoint: string, signal: AbortSignal): Promise<LiveGenerate[]> {
+export async function fetchLiveGenerates(endpoint: string, signal: AbortSignal): Promise<{ items: LiveGenerate[]; totals: LiveTotals | null }> {
   const response = await fetch(endpoint, { credentials: "same-origin", signal });
   if (!response.ok) throw new Error("live_unavailable");
-  return liveGenerates(await response.json());
+  const data: unknown = await response.json();
+  return { items: liveGenerates(data), totals: serverTotals(data) };
 }
