@@ -41,3 +41,6 @@
 - [x] Seedance 2.6 dan 2.6 Flash (+Server 2/3) di urutan awal dengan gambar kartu sendiri; harga +300 kredit per video dari 2.5; batas lain disamakan dengan 2.5
 - [x] Kling 4.5 dan Kling 4.5 Preview (+Server 2/3) setelah Seedance 2.5 Flash: durasi 5/10/15/30/45 detik, Preview +20 kredit dari Seedance 2.5 Flash, Kling 4.5 +30 dari Preview; gambar kartu Seedance dan Kling digeser agar kepala tidak terpotong
 - [ ] Konfirmasi: rasio, resolusi, batas referensi dan prompt Kling 4.5 (sementara disamakan dengan Seedance 2.5 Flash)
+- [x] Filter di panel admin: cari nama model dan pilih Semua/Aktif/Maintenance
+- [x] Panduan deploy pembaruan (Live generate, Genjutsu per server, alat potong) untuk Cloudflare Pages + VPS di DEPLOY-CLOUDFLARE.md bagian 9
+- [ ] Endpoint Live generate di VPS pemilik (VITE_LIVE_GENERATE_ENDPOINT); sampai itu ada, admin hanya melihat generate dari browsernya sendiri

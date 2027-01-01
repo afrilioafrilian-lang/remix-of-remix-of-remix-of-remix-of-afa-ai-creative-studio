@@ -16,6 +16,24 @@ describe("video owner controls", () => {
     expect(within(card).getByText(translate("id", "maintenance"))).toBeInTheDocument();
   });
 
+  it("the admin can filter the maintenance list by name and by status", () => {
+    render(<StudioProvider><VideoModelControls /></StudioProvider>);
+    const toggle = (name: string) => screen.queryByRole("switch", { name: translate("id", "toggle_model", { name }) });
+    fireEvent.click(toggle("Seedance 2.5")!);
+    fireEvent.change(screen.getByRole("searchbox", { name: translate("id", "model_filter_search") }), { target: { value: "muse" } });
+    expect(toggle("Muse 2")).toBeInTheDocument();
+    expect(toggle("Seedance 2.5")).not.toBeInTheDocument();
+    expect(toggle("Genjutsu")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: translate("id", "maintenance"), pressed: false }));
+    expect(toggle("Seedance 2.5")).toBeInTheDocument();
+    expect(toggle("Muse 2")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "genjutsu · server 2" } });
+    fireEvent.click(screen.getByRole("button", { name: translate("id", "all") }));
+    expect(toggle("Genjutsu · Server 2")).toBeInTheDocument();
+    expect(toggle("Genjutsu · Server 1")).not.toBeInTheDocument();
+  });
+
   it("turning a resolution off records it as unavailable for that model", () => {
     render(<StudioProvider><VideoModelControls /></StudioProvider>);
     const toggle = screen.getByRole("switch", { name: translate("id", "toggle_model", { name: "Seedance 2.5" }) });

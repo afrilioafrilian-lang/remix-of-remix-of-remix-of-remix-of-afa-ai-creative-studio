@@ -21,21 +21,30 @@ function Control({ name, enabled, onChange }: { name: string; enabled: boolean; 
   );
 }
 
-export function ToolMaintenanceControls() {
+// match: the admin's filter; a group with no matching row is left out.
+export function ToolMaintenanceControls({ match = () => true }: { match?: (name: string, enabled: boolean) => boolean }) {
   const { t, lang } = useI18n();
   const { genjutsuEnabled, genjutsuServers, motionEnabled, motionModels, setGenjutsuEnabled, setGenjutsuServerEnabled, setMotionEnabled, setMotionModelEnabled } = useStudio();
+  const groups = [
+    { label: t("server"), tool: { name: t("nav_genjutsu"), enabled: genjutsuEnabled, onChange: setGenjutsuEnabled },
+      rows: GENJUTSU.servers.map((server) => ({ name: `${GENJUTSU.name} · ${t("server_number", { n: server })}`, enabled: genjutsuServers[server] === true, onChange: (enabled: boolean) => setGenjutsuServerEnabled(server, enabled) })) },
+    { label: t("model"), tool: { name: t("nav_motion"), enabled: motionEnabled, onChange: setMotionEnabled },
+      rows: MOTION_CONTROL.models.map((model) => ({ name: videoModelLabel(model, lang), enabled: motionModels[model.id] === true, onChange: (enabled: boolean) => setMotionModelEnabled(model.id, enabled) })) },
+  ];
   return (
     <>
-        <div className="h-fit space-y-3 rounded-2xl border border-border bg-card p-4">
-          <Control name={t("nav_genjutsu")} enabled={genjutsuEnabled} onChange={setGenjutsuEnabled} />
-          <p className="text-xs text-muted-foreground">{t("server")}</p>
-          {GENJUTSU.servers.map((server) => <Control key={server} name={`${GENJUTSU.name} · ${t("server_number", { n: server })}`} enabled={genjutsuServers[server] === true} onChange={(enabled) => setGenjutsuServerEnabled(server, enabled)} />)}
-        </div>
-        <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-          <Control name={t("nav_motion")} enabled={motionEnabled} onChange={setMotionEnabled} />
-          <p className="text-xs text-muted-foreground">{t("model")}</p>
-          {MOTION_CONTROL.models.map((model) => <Control key={model.id} name={videoModelLabel(model, lang)} enabled={motionModels[model.id] === true} onChange={(enabled) => setMotionModelEnabled(model.id, enabled)} />)}
-        </div>
+      {groups.map(({ label, tool, rows }) => {
+        const shown = rows.filter((row) => match(row.name, row.enabled));
+        const toolShown = match(tool.name, tool.enabled);
+        if (!toolShown && shown.length === 0) return null;
+        return (
+          <div key={tool.name} className="h-fit space-y-3 rounded-2xl border border-border bg-card p-4">
+            {toolShown && <Control {...tool} />}
+            {shown.length > 0 && <p className="text-xs text-muted-foreground">{label}</p>}
+            {shown.map((row) => <Control key={row.name} {...row} />)}
+          </div>
+        );
+      })}
     </>
   );
 }

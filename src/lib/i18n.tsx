@@ -198,6 +198,8 @@ export const DICT = {
   owner_controls: ["Kendali maintenance fitur model video", "Video model feature maintenance controls", "Kawalan penyelenggaraan ciri model video", "التحكم في صيانة ميزات نماذج الفيديو", "视频模型功能维护控制"],
   tool_maintenance_controls: ["Kendali maintenance tool", "Tool maintenance controls", "Kawalan penyelenggaraan alat", "التحكم في صيانة الأدوات", "工具维护控制"],
   owner_controls_sub: ["Matikan model untuk maintenance atau batasi resolusi dan durasi yang bisa dipilih pengguna.", "Disable models for maintenance or limit the resolutions and durations users can select.", "Matikan model untuk penyelenggaraan atau hadkan resolusi dan tempoh yang boleh dipilih pengguna.", "عطّل النماذج للصيانة أو حدّد الدقات والمدد التي يمكن للمستخدمين اختيارها.", "可停用模型进行维护，或限制用户可选的分辨率和时长。"],
+  model_filter_search: ["Cari model…", "Search models…", "Cari model…", "ابحث عن نموذج…", "搜索模型…"],
+  model_filter_empty: ["Tidak ada model yang cocok dengan filter.", "No model matches the filter.", "Tiada model yang sepadan dengan penapis.", "لا يوجد نموذج يطابق التصفية.", "没有符合筛选条件的模型。"],
   control_on: ["Aktif", "Active", "Aktif", "نشط", "已启用"],
   maintenance: ["Maintenance", "Maintenance", "Penyelenggaraan", "تحت الصيانة", "维护中"],
   toggle_model: ["Aktifkan atau matikan {name}", "Enable or disable {name}", "Aktifkan atau matikan {name}", "تفعيل أو تعطيل {name}", "启用或停用 {name}"],

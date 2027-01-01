@@ -1,4 +1,7 @@
-import { SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
+import { Search, SlidersHorizontal } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { FilterChips } from "./app-shell";
 import { Switch } from "@/components/ui/switch";
 import { useStudio } from "./store";
 import { VIDEO_MODELS, videoModelLabel } from "@/lib/studio";
@@ -8,6 +11,11 @@ import { ToolMaintenanceControls } from "./tool-controls";
 export function VideoModelControls() {
   const { videoControls, setModelEnabled, setResolutionEnabled, setDurationEnabled } = useStudio();
   const { t, n, lang } = useI18n();
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState<"all" | "on" | "off">("all");
+  const query = q.trim().toLowerCase();
+  const match = (name: string, enabled: boolean) => (status === "all" || (status === "on") === enabled) && name.toLowerCase().includes(query);
+  const models = VIDEO_MODELS.filter((model) => { const control = videoControls[model.id]; return control !== undefined && match(videoModelLabel(model, lang), control.enabled); });
   return (
     <section aria-labelledby="video-owner-controls" className="mb-8">
       <div className="mb-4">
@@ -17,9 +25,13 @@ export function VideoModelControls() {
         </div>
         <p className="mt-1 text-sm text-muted-foreground">{t("owner_controls_sub")}</p>
       </div>
-      <div className="grid gap-4 xl:grid-cols-2">
-        <ToolMaintenanceControls />
-        {VIDEO_MODELS.map((model) => {
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <FilterChips value={status} onChange={setStatus} options={[{ value: "all", label: t("all") }, { value: "on", label: t("control_on") }, { value: "off", label: t("maintenance") }]} />
+        <div className="relative md:w-72"><Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" /><Input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("model_filter_search")} placeholder={t("model_filter_search")} className="ps-9" /></div>
+      </div>
+      <div data-testid="maintenance-list" className="grid gap-4 empty:hidden xl:grid-cols-2">
+        <ToolMaintenanceControls match={match} />
+        {models.map((model) => {
           const control = videoControls[model.id];
           if (!control) return null;
           return (
@@ -89,6 +101,7 @@ export function VideoModelControls() {
           );
         })}
       </div>
+      <p role="status" className="hidden rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground [[data-testid=maintenance-list]:empty+&]:block">{t("model_filter_empty")}</p>
     </section>
   );
 }

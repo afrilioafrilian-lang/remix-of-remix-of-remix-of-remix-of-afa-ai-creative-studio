@@ -211,3 +211,104 @@ Selama `VITE_UPLOAD_ENDPOINT` kosong, file hanya dibaca di browser dan tidak dik
 - Putuskan koneksi di tengah upload: setelah percobaan otomatis habis, file menampilkan tanda seru dan "Coba lagi", dan Generate tetap mati. Sambungkan lagi lalu tekan "Coba lagi": upload selesai tanpa memilih file ulang.
 - Endpoint harus aman dipanggil berulang untuk file yang sama (objek dari percobaan yang gagal tidak boleh menjadi aset ganda).
 - Pilih file dari Aset: tidak ada permintaan upload baru di tab jaringan.
+
+## 9. Pembaruan 1 Januari 2027: Live generate, Genjutsu per server, alat potong, filter maintenance
+
+Bagian ini untuk memasang pembaruan terbaru ke situs yang sudah berjalan di Cloudflare dan VPS pemilik.
+
+### Kondisi situs live saat dicatat
+
+Dari arsip `studio-afatech-sbs-live.zip` (diunduh 1 Januari 2027) dan `DEPLOYMENT-MANIFEST.json` di dalamnya:
+
+- Situs live adalah proyek Cloudflare Pages `afa-tech-studio` di `studio.afatech.sbs`, berupa file statis (`index.html` + folder `assets/`), deployment tertanggal 29 Desember 2026.
+- Kode live sudah memanggil server pemilik lewat alamat `/api/...` di domain yang sama (antara lain `/api/me`, `/api/controls`, `/api/admin/controls`, `/api/generate`, `/api/jobs`, `/api/job/`, `/api/history`, `/api/library`, `/api/library/upload`, `/api/pay/*`, `/api/aff`). Sambungan itu ada di salinan kode live, bukan di proyek Lovable ini.
+- Arsip live belum memuat halaman Live generate maupun alat potong video. Simpan arsip itu sebagai cadangan untuk kembali ke versi lama.
+
+Cara membangun versi statis dan cara `/api` diteruskan ke VPS tidak tercatat di proyek ini; ikuti cara yang dipakai pada salinan kode live, jangan menebak.
+
+### Urutan memasang pembaruan
+
+1. Di salinan kode live (branch khusus), bawa masuk perubahan dari proyek ini. File yang berubah untuk pembaruan ini: `src/lib/studio.ts` (aturan `GENJUTSU`), `src/lib/trim.ts`, `src/lib/live-generate.ts`, `src/lib/i18n.tsx`, `src/routes/genjutsu.tsx`, `src/routes/admin_.live.tsx`, `src/routes/settings.tsx`, `src/components/studio/{video-trimmer,live-generate,job-card,video-controls,tool-controls}.tsx`. Pertahankan sambungan `/api` yang sudah ada di salinan live.
+2. Pasang paket yang terkunci: `bun install --frozen-lockfile`. Alat potong memerlukan `mediabunny` dan `@mediabunny/aac-encoder`.
+3. Jalankan tes: `bun run test --maxWorkers=2`.
+4. Siapkan endpoint di VPS (lihat di bawah), lalu isi variabel build `VITE_LIVE_GENERATE_ENDPOINT`. Variabel berawalan `VITE_` bersifat publik; jangan taruh kunci rahasia di sana.
+5. Build dengan perintah build salinan live, lalu unggah dulu sebagai pratinjau:
+   ```sh
+   bunx wrangler pages deploy <folder-hasil-build> --project-name afa-tech-studio --branch staging
+   ```
+6. Uji alamat pratinjau (daftar pemeriksaan di bawah). Setelah pemilik setuju, unggah ke produksi dengan perintah yang sama memakai branch produksi proyek Pages tersebut.
+7. Kembali ke versi lama: pilih deployment sebelumnya di dasbor Cloudflare Pages (Rollback), atau unggah ulang isi arsip cadangan.
+
+### Live generate (khusus admin)
+
+Tampilan: menu "Live generate" di Pengaturan hanya muncul untuk `ADMIN_EMAIL`, halaman `/admin/live`. Tiap baris menampilkan model, email pengguna, lama proses (menit dan detik), dan biaya; diklik menampilkan prompt, pengaturan, referensi, waktu mulai/selesai, ID, dan alasan gagal.
+
+Yang harus dibuat di VPS: satu endpoint `GET` yang dipasang sebagai `VITE_LIVE_GENERATE_ENDPOINT`.
+
+- Gunakan alamat di domain yang sama, misalnya `/api/admin/live`. Browser memanggil dengan `credentials: "same-origin"`, jadi cookie sesi tidak ikut terkirim ke domain lain.
+- Server wajib memeriksa sendiri bahwa sesi adalah admin (`afatechsupport@gmail.com`, email terverifikasi). Selain admin dijawab 403/404 tanpa data. Menu yang tersembunyi di tampilan bukan pengaman.
+- Tampilan mengambil ulang setiap 5 detik; jawab cepat dan batasi jumlah data (misalnya generate terbaru saja).
+- Bentuk jawaban:
+
+```json
+{
+  "items": [
+    {
+      "id": "job_123",
+      "email": "user@gmail.com",
+      "tool": "video",
+      "modelId": "muse-2",
+      "prompt": "...",
+      "settings": { "mode": "text-to-video", "ratio": "16:9", "resolution": "1080p", "duration": 10, "server": 2 },
+      "refs": [{ "kind": "image", "name": "foto.png", "url": "https://..." }],
+      "credits": 500,
+      "startedAt": 1798800000000,
+      "finishedAt": 1798800252000,
+      "status": "done",
+      "error": null
+    }
+  ]
+}
+```
+
+- `tool`: `video`, `genjutsu`, atau `motion`. `modelId` harus sama dengan ID di `src/lib/studio.ts` (Genjutsu memakai `genjutsu` dan nomor server di `settings.server`), supaya nama model dan tulisan "Dibuat menggunakan ..." tampil benar.
+- `status`: `running`, `done`, atau `failed`. `startedAt`/`finishedAt` dalam milidetik; `finishedAt` kosong selama masih berjalan. Lama proses dihitung dari keduanya.
+- `error`: alasan gagal yang boleh dibaca admin (teks biasa). Jangan masukkan kunci API atau data rahasia penyedia.
+- `credits`: biaya yang benar-benar dipotong server.
+- `url` referensi harus `https://` atau diawali `/`. Entri yang bentuknya salah dilewati tampilan, tidak menggagalkan daftar.
+- `email`, `prompt`, `settings`, `refs`, `finishedAt`, `error` boleh kosong.
+
+Selama variabel itu kosong, halaman hanya menampilkan generate dari browser admin sendiri dan memberi tahu bahwa server belum tersambung.
+
+### Genjutsu per server
+
+Angka ada di `GENJUTSU` pada `src/lib/studio.ts`. Server generate harus menolak permintaan yang melanggar, karena pemeriksaan di tampilan bisa dilewati:
+
+| | Server 1 | Server 2 | Server 3 |
+| --- | --- | --- | --- |
+| Video referensi | 1 video, 3–15 detik | 1 video, 3–30 detik | 1 video, maks 30 detik |
+| Gambar referensi | maks 10 | maks 5 | maks 10 |
+| Resolusi hasil | 1080p | 1080p | 720p / 1080p |
+| Rasio | 21:9, 16:9, 9:16, 4:3, 3:4, 1:1 | sama | mengikuti video |
+| Durasi hasil | mengikuti video referensi | mengikuti video referensi | mengikuti video referensi |
+| Harga (kredit, flat) | 250 | 500 | 400 / 500 |
+
+Prompt maksimal 10.000 karakter untuk semua server. Server 1 dan 2 menampilkan keterangan "Minimal video referensi resolusi 720p"; jika penyedia menolak video di bawah itu, server harus menolaknya juga dengan alasan yang jelas agar tampil di Live generate.
+
+### Alat potong video
+
+- Berjalan sepenuhnya di browser pengguna (`src/lib/trim.ts`); VPS tidak perlu alat tambahan dan video asli yang terlalu panjang tidak dikirim ke server. Yang diunggah hanya hasil potongan (MP4).
+- Muncul otomatis saat video lebih panjang dari batas server yang dipilih, juga saat pengguna pindah ke server yang batasnya lebih pendek. Hasil potongan tidak pernah melebihi batas (15,00 atau 30,00 detik).
+- Video sumber boleh sampai 1 GB untuk dipotong; hasil yang diunggah tetap mengikuti batas ukuran upload.
+- Server tetap harus mengukur durasi file yang diterima dan menolak yang di luar batas.
+
+### Filter maintenance
+
+Hanya tampilan di `/admin` (cari nama model, pilih Semua/Aktif/Maintenance). Tidak perlu perubahan server; penyimpanan status tetap lewat endpoint kendali yang sudah ada.
+
+### Pemeriksaan di pratinjau sebelum produksi
+
+- Genjutsu Server 1: unggah video lebih dari 15 detik, alat potong muncul, hasil 15,00 detik, biaya 250. Server 2: hasil 30,00 detik, biaya 500.
+- Kartu proses generate bertuliskan "Dibuat menggunakan <nama model>" termasuk "Genjutsu · Server 2".
+- Masuk sebagai admin: menu Live generate ada, data dari akun lain tampil, yang gagal menampilkan alasannya. Masuk sebagai akun biasa: menu tidak ada, `/admin/live` menampilkan halaman tidak ditemukan, dan endpoint menjawab tanpa data.
+- Filter di panel admin menemukan model dan status tersimpan setelah refresh.
