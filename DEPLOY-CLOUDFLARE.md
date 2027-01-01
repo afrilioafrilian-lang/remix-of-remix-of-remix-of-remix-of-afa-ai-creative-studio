@@ -228,7 +228,7 @@ Cara membangun versi statis dan cara `/api` diteruskan ke VPS tidak tercatat di 
 
 ### Urutan memasang pembaruan
 
-1. Di salinan kode live (branch khusus), bawa masuk perubahan dari proyek ini. File yang berubah untuk pembaruan ini: `src/lib/studio.ts` (aturan `GENJUTSU`), `src/lib/trim.ts`, `src/lib/live-generate.ts`, `src/lib/i18n.tsx`, `src/routes/genjutsu.tsx`, `src/routes/admin_.live.tsx`, `src/routes/settings.tsx`, `src/components/studio/{video-trimmer,live-generate,job-card,video-controls,tool-controls}.tsx`. Pertahankan sambungan `/api` yang sudah ada di salinan live.
+1. Di salinan kode live (branch khusus), bawa masuk perubahan dari proyek ini. File yang berubah untuk pembaruan ini: `src/lib/studio.ts` (aturan `GENJUTSU`), `src/lib/trim.ts`, `src/lib/live-generate.ts`, `src/lib/i18n.tsx`, `src/routes/genjutsu.tsx`, `src/routes/admin_.live.tsx`, `src/routes/settings.tsx`, `src/components/studio/{video-trimmer,live-generate,job-card,video-controls,tool-controls,confirm-delete,gallery-card}.tsx`, `src/routes/aset.tsx` (pop-up hapus bertema, menggantikan kotak konfirmasi bawaan browser). Pertahankan sambungan `/api` yang sudah ada di salinan live.
 2. Pasang paket yang terkunci: `bun install --frozen-lockfile`. Alat potong memerlukan `mediabunny` dan `@mediabunny/aac-encoder`.
 3. Jalankan tes: `bun run test --maxWorkers=2`.
 4. Siapkan endpoint di VPS (lihat di bawah), lalu isi variabel build `VITE_LIVE_GENERATE_ENDPOINT`. Variabel berawalan `VITE_` bersifat publik; jangan taruh kunci rahasia di sana.
@@ -327,3 +327,11 @@ Hanya tampilan di `/admin` (cari nama model, pilih Semua/Aktif/Maintenance). Tid
 - Kartu proses generate bertuliskan "Dibuat menggunakan <nama model>" termasuk "Genjutsu · Server 2".
 - Masuk sebagai admin: menu Live generate ada, data dari akun lain tampil, yang gagal menampilkan alasannya. Masuk sebagai akun biasa: menu tidak ada, `/admin/live` menampilkan halaman tidak ditemukan, dan endpoint menjawab tanpa data.
 - Filter di panel admin menemukan model dan status tersimpan setelah refresh.
+- Live generate: kartu Live sekarang, Total hari ini, minggu ini, bulan ini menampilkan angka dari server, dan menekannya menyaring daftar.
+- Hapus aset dan hapus hasil di Galeri memunculkan pop-up bertema (bukan kotak "studio.afatech.sbs says"); Batal tidak menghapus, Hapus menghapus di server juga.
+
+### Yang belum bisa dipastikan dari proyek ini
+
+- Arsip live hanya berisi hasil build (file yang sudah dipadatkan), bukan kode sumber. Pembaruan tidak bisa ditempelkan langsung ke file-file itu; harus lewat kode sumber salinan live lalu di-build ulang.
+- Sambungan `/api` di salinan live (login, generate, galeri, aset, pembayaran) tidak ada di proyek ini. Saat membawa masuk file di atas, bagian yang di salinan live sudah disambungkan ke server harus dipertahankan, terutama `store.tsx`, halaman generate, Galeri, dan Aset.
+- Penghapusan aset dan hasil di salinan live memanggil server; pop-up baru hanya mengganti tampilan konfirmasinya, jadi sambungkan tombol Hapus ke pemanggilan yang sudah ada.
